@@ -1,0 +1,34 @@
+services:
+  web:
+    build: .
+    container_name: python-app
+    ports:
+      - "8000:8000"
+    environment:
+      DB_ENGINE: postgresql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: python_db
+      DB_USERNAME: python
+      DB_PASS: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    container_name: python-db
+    environment:
+      POSTGRES_DB: python_db
+      POSTGRES_USER: python
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U python -d python_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
