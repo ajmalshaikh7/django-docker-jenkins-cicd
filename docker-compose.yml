@@ -3,7 +3,7 @@ services:
     build: .
     container_name: python-app
     ports:
-      - "8000:8000"
+      - "8000:5005"
     environment:
       DB_ENGINE: postgresql
       DB_HOST: db
